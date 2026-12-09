@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPA Calculator</title>
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+body{
+    background:#eaf7fa;
+    padding:20px;
+}
+.container{
+    max-width:600px;
+    margin:auto;
+}
+.card{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,.1);
+}
+h1{
+    text-align:center;
+    color:#008c99;
+    margin-bottom:20px;
+}
+.subject{
+    background:#f7fcfd;
+    border:2px solid #d7eef2;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+input{
+    width:100%;
+    padding:10px;
+    border:2px solid #b9dfe6;
+    border-radius:10px;
+    margin:6px 0;
+    font-size:16px;
+}
+.grade{
+    font-weight:bold;
+    color:#008c99;
+    margin-top:5px;
+}
+button{
+    width:100%;
+    border:none;
+    border-radius:15px;
+    padding:14px;
+    font-size:18px;
+    cursor:pointer;
+}
+.add-btn{
+    background:#ff9dc2;
+    color:white;
+    margin-top:10px;
+}
+.result{
+    margin-top:20px;
+    text-align:center;
+    background:#fff4f7;
+    border-radius:15px;
+    padding:15px;
+}
+.gpa{
+    font-size:32px;
+    font-weight:bold;
+    color:#ff5b95;
+}
+.average{
+    font-size:20px;
+    margin-top:8px;
+}
+@media(max-width:600px){
+    h1{
+        font-size:24px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<h1>🎓 GPA Calculator</h1>
+<div id="subjects"></div>
+<button class="add-btn" onclick="addSubject()">
++ Add Subject
+</button>
+<div class="result">
+<div class="gpa" id="gpa">0.00</div>
+<div class="average" id="average">Average: 0%</div>
+</div>
+</div>
+</div>
+<script>
+let subjectCount = 0;
+function getGrade(score){
+    if(score >= 85) return ["A",4.0];
+    if(score >= 82) return ["A-",3.7];
+    if(score >= 78) return ["B+",3.3];
+    if(score >= 74) return ["B",3.0];
+    if(score >= 70) return ["B-",2.7];
+    if(score >= 66) return ["C+",2.3];
+    if(score >= 62) return ["C",2.0];
+    if(score >= 58) return ["C-",1.7];
+    if(score >= 54) return ["D+",1.3];
+    if(score >= 50) return ["D",1.0];
+    return ["F",0];
+}
+function addSubject(){
+    subjectCount++;
+    const div = document.createElement("div");
+    div.className = "subject";
+    div.innerHTML = `
+        <input type="text"
+        placeholder="Subject Name">
+        <input type="number"
+        min="0"
+        max="100"
+        placeholder="Score (%)"
+        oninput="calculate()">
+        <div class="grade">
+            Grade: -
+        </div>
+    `;
+    document.getElementById("subjects")
+    .appendChild(div);
+}
+function calculate(){
+    const subjects =
+    document.querySelectorAll(".subject");
+    let totalScore = 0;
+    let totalGPA = 0;
+    let count = 0;
+    subjects.forEach(subject=>{
+        const scoreInput =
+        subject.querySelectorAll("input")[1];
+        const gradeText =
+        subject.querySelector(".grade");
+        let score =
+        parseFloat(scoreInput.value);
+        if(!isNaN(score)){
+            const result =
+            getGrade(score);
+            gradeText.innerHTML =
+            `Grade: ${result[0]}`;
+            totalScore += score;
+            totalGPA += result[1];
+            count++;
+        }else{
+            gradeText.innerHTML =
+            "Grade: -";
+        }
+    });
+    const avg =
+    count ? totalScore/count : 0;
+    const gpa =
+    count ? totalGPA/count : 0;
+    document.getElementById("average")
+    .innerHTML =
+    `Average: ${avg.toFixed(1)}%`;
+    document.getElementById("gpa")
+    .innerHTML =
+    gpa.toFixed(2);
+}
+addSubject();
+</script>
+</body>
+</html>
